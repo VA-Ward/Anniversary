@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Editor · One trip around the sun</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FCB9A6'/%3E%3Ccircle cx='16' cy='17' r='9' fill='%23FFC53D'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Gloock";src:url(fonts/gloock-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Shantell Sans";src:url(fonts/shantell-sans-latin-full-normal.woff2) format("woff2");font-weight:300 800;font-display:swap}
+:root{
+  --ink:#3A1531; --ink-2:rgba(58,21,49,.74); --ink-3:rgba(58,21,49,.5);
+  --line:rgba(58,21,49,.13); --line-strong:rgba(58,21,49,.3);
+  --rose:#C42661; --rose-soft:#FFE3EC; --paper:#FFFCF6; --gold:#F2A11C;
+  --display:"Gloock",Georgia,serif; --hand:"Shantell Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#FFD9C9 0,#FFF1E2 26rem,#FFF6EC 100%) fixed;color:var(--ink);
+  font-family:var(--hand);font-weight:420;font-size:15.5px;line-height:1.55}
+.wrap{max-width:920px;margin:0 auto;padding:0 1.1rem 6rem}
+h1{font-family:var(--display);font-weight:400;font-size:2.5rem;line-height:1.05;margin:2.2rem 0 .4rem}
+.lede{color:var(--ink-2);margin:0 0 2rem;max-width:60ch}
+h2{font-family:var(--display);font-weight:400;font-size:1.5rem;line-height:1.15;margin:0 0 .25rem}
+.hint{font-size:.9rem;color:var(--ink-2);margin:0 0 1.1rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:1.3rem 1.3rem 1.2rem;margin-bottom:1rem;box-shadow:0 14px 30px -26px rgba(90,30,40,.6)}
+label{display:block;font-size:.84rem;font-weight:650;color:var(--rose);margin:0 0 .3rem}
+input,textarea{width:100%;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;
+  padding:.6rem .75rem;font-family:var(--hand);font-size:.98rem;font-weight:420}
+input:focus,textarea:focus{outline:3px solid rgba(196,38,97,.25);border-color:var(--rose)}
+textarea{resize:vertical;min-height:90px;line-height:1.55}
+.row{display:grid;gap:.85rem;margin-bottom:.85rem}
+.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:680px){.two,.three,.four{grid-template-columns:1fr}}
+button{font-family:var(--hand);font-size:.92rem;font-weight:600;cursor:pointer;background:#fff;color:var(--ink);
+  border:1.5px solid var(--line-strong);border-radius:999px;padding:.5rem 1.1rem;transition:background .2s,border-color .2s}
+button:hover{background:var(--rose-soft);border-color:var(--rose)}
+button.solid{background:var(--rose);color:#FFF8EF;border-color:var(--rose)}
+button.solid:hover{background:#D7336F}
+button.tiny{padding:.22rem .7rem;font-size:.8rem}
+button.danger{color:#B3123F}
+.actions{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
+.item{border:1px solid var(--line);border-radius:12px;padding:.85rem;margin-bottom:.7rem;background:#FFF8F0}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.55rem}
+.item-head b{font-family:var(--display);font-weight:400;font-size:1.15rem}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.45rem;vertical-align:.05rem}
+.photo-item{display:grid;grid-template-columns:78px 1fr;gap:.9rem;align-items:start}
+.thumb{width:78px;aspect-ratio:1;border-radius:4px;overflow:hidden;background:#fff;padding:4px 4px 0;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.drop{border:2px dashed var(--line-strong);border-radius:14px;padding:1.4rem;text-align:center;cursor:pointer;color:var(--ink-2);background:#fff;transition:background .2s,border-color .2s}
+.drop:hover,.drop.over{background:var(--rose-soft);border-color:var(--rose)}
+.log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;line-height:1.7;background:#2A1630;color:#F3E6EE;
+  border-radius:10px;padding:.85rem;max-height:260px;overflow:auto;white-space:pre-wrap;margin-top:1rem}
+.log b{color:#FFD86B;font-weight:400}.log i{color:#FF9DB5;font-style:normal}
+.pill{display:inline-block;font-family:var(--hand);font-size:.78rem;font-weight:650;border:1.5px solid var(--line-strong);border-radius:999px;padding:.02rem .55rem;color:var(--ink-2);vertical-align:middle}
+.pill.warn{border-color:#E0566F;color:#B3123F}
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;
+  background:rgba(255,246,236,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:.75rem 1.1rem;margin:0 -1.1rem}
+.bar a{color:var(--ink);font-weight:650;text-decoration:underline;text-underline-offset:.25em}
+.note{border-left:3px solid var(--rose);padding-left:.85rem;font-size:.9rem;color:var(--ink-2);margin:.7rem 0 0}
+.count{font-size:.84rem;color:var(--ink-3)}
+.check{display:flex;gap:.55rem;align-items:center;font-size:.98rem;font-weight:600;color:var(--ink);margin:0 0 1rem}
+.check input{width:auto;accent-color:var(--rose)}
+details.heads{border:1px solid var(--line);border-radius:12px;background:#FFF8F0;margin-bottom:.6rem}
+details.heads summary{cursor:pointer;padding:.7rem .9rem;font-weight:650}
+details.heads .inner{padding:0 .9rem .9rem}
+.flower{width:1.6rem;height:1.6rem;vertical-align:-.45rem;margin-right:.35rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="actions">
+      <button class="solid" id="publish" type="button">Publish to GitHub</button>
+      <button id="save-draft" type="button">Save draft here</button>
+      <span class="count" id="draft-note"></span>
+    </div>
+    <a href="index.html?preview" target="_blank" rel="noopener">Preview the site</a>
+  </div>
+
+  <h1>Anniversary editor</h1>
+  <p class="lede">Change anything below, add photos, then press <b>Publish to GitHub</b>. The live site updates a minute or two later.</p>
+
+  <!-- CONNECTION -->
+  <section class="card">
+    <h2>GitHub connection</h2>
+    <p class="hint">Needed once. The token stays in this browser and is never written into the site.</p>
+    <div class="row three">
+      <div><label for="gh-owner">GitHub username</label><input id="gh-owner" placeholder="va-ward"></div>
+      <div><label for="gh-repo">Repository</label><input id="gh-repo" placeholder="anniversary"></div>
+      <div><label for="gh-branch">Branch</label><input id="gh-branch" value="main"></div>
+    </div>
+    <div class="row"><div><label for="gh-token">Personal access token</label><input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off"></div></div>
+    <label class="check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+  </section>
+
+  <!-- BASICS -->
+  <section class="card">
+    <h2>The basics</h2>
+    <div class="row three">
+      <div><label for="f-name">Her name</label><input id="f-name"></div>
+      <div><label for="f-together">Together since (for the live count)</label><input id="f-together" type="date"></div>
+      <div><label for="f-closing">Last line at the bottom</label><input id="f-closing"></div>
+    </div>
+  </section>
+
+  <!-- SEAL -->
+  <section class="card">
+    <h2>The seal</h2>
+    <p class="hint">Keeps everything hidden until the moment you choose. She sees the sky before dawn and a countdown, then the gift appears by itself.</p>
+    <label class="check"><input type="checkbox" id="f-seal-on"> Keep it sealed until then</label>
+    <div class="row two">
+      <div><label for="f-seal-date">Opens on</label><input id="f-seal-date" type="date"></div>
+      <div><label for="f-seal-time">At</label><input id="f-seal-time" type="time"></div>
+    </div>
+    <div class="row"><div><label for="f-seal-line">Line shown while it's sealed</label><input id="f-seal-line"></div></div>
+    <p class="hint" id="seal-status" style="margin:0"></p>
+    <p class="note">It opens on her clock, wherever she is. <b>Preview the site</b> up the top always shows you everything. This hides the page, it doesn't encrypt it: the words sit in content.js in a public repo.</p>
+  </section>
+
+  <!-- GIFT + SUNRISE -->
+  <section class="card">
+    <h2>The gift and the sunrise</h2>
+    <p class="hint">The wrapped gift is the first thing she sees. Pulling the ribbon raises the sun.</p>
+    <div class="row three">
+      <div><label for="f-g-tag">Gift tag</label><input id="f-g-tag"></div>
+      <div><label for="f-g-note">Small note on the tag</label><input id="f-g-note"></div>
+      <div><label for="f-g-hint">Hint under the ribbon</label><input id="f-g-hint"></div>
+    </div>
+    <div class="row two">
+      <div><label for="f-h-greeting">Line above the big name</label><input id="f-h-greeting"></div>
+      <div><label for="f-h-headline">Big name</label><input id="f-h-headline"></div>
+    </div>
+    <div class="row"><div><label for="f-h-line">Opening line</label><textarea id="f-h-line" style="min-height:60px"></textarea></div></div>
+  </section>
+
+  <!-- HEADINGS -->
+  <section class="card">
+    <h2>Section headings</h2>
+    <p class="hint">The big heading and the small instruction under it, for each part of the page.</p>
+    <div id="heads"></div>
+  </section>
+
+  <!-- ORBIT -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-orbit"></svg>Once around the sun</h2>
+    <p class="hint">Twelve months, December to November. She drags the heart round the sun and each month's note appears as she passes it. Two sentences is plenty.</p>
+    <div id="months"></div>
+    <div class="row"><div><label for="f-orbit-done">When she completes the year</label><input id="f-orbit-done"></div></div>
+  </section>
+
+  <!-- PHOTOS -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-camera"></svg>Say cheese <span class="pill" id="photo-count">0</span></h2>
+    <p class="hint">Each press of the camera prints the next photo, in this order. Photos are shrunk automatically, so drop in the originals. Short captions fit best.</p>
+    <div class="drop" id="drop">Choose photos, or drag them in here<input type="file" id="file" accept="image/*" multiple hidden></div>
+    <div id="photos" style="margin-top:1rem"></div>
+    <div class="row"><div><label for="f-camera-done">When the roll runs out</label><input id="f-camera-done"></div></div>
+  </section>
+
+  <!-- MEASURE -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-measure"></svg>How much do I love you?</h2>
+    <p class="hint">The slider starts at the first label. Each time she reaches the end, the scale zooms out to the next one. After the last, it breaks.</p>
+    <div class="row"><div><label for="f-m-start">Left end</label><input id="f-m-start"></div></div>
+    <div class="row four">
+      <div><label for="f-m-l0">End 1 (100%)</label><input id="f-m-l0"></div>
+      <div><label for="f-m-l1">End 2 (1,000%)</label><input id="f-m-l1"></div>
+      <div><label for="f-m-l2">End 3 (10,000%)</label><input id="f-m-l2"></div>
+      <div><label for="f-m-l3">End 4 (1,000,000%)</label><input id="f-m-l3"></div>
+    </div>
+    <div class="row"><div><label for="f-m-done">When it breaks</label><input id="f-m-done"></div></div>
+  </section>
+
+  <!-- REASONS -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-reasons"></svg>The deck of reasons <span class="pill" id="reason-count">0</span></h2>
+    <label for="f-reasons">One reason per line, up to 52. The last one is the Ace of Hearts and always comes out last.</label>
+    <textarea id="f-reasons" style="min-height:340px"></textarea>
+  </section>
+
+  <!-- COOKIES -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-cookies"></svg>Fortune cookies <span class="pill" id="fortune-count">0</span></h2>
+    <label for="f-fortunes">One fortune per line. Each cookie gives a random one, with no repeats until they've all come out.</label>
+    <textarea id="f-fortunes" style="min-height:180px"></textarea>
+  </section>
+
+  <!-- BUCKET -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-bucket"></svg>Things to do in year two</h2>
+    <div class="row two">
+      <div><label for="f-b-heading">Heading on the notepad</label><input id="f-b-heading"></div>
+      <div><label for="f-b-share">First line of the list she sends you</label><input id="f-b-share"></div>
+    </div>
+    <label for="f-b-items">Ideas, one per line. She ticks the ones she wants and can add her own.</label>
+    <textarea id="f-b-items" style="min-height:200px"></textarea>
+  </section>
+
+  <!-- AGREEMENT -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-agreement"></svg>The fine print</h2>
+    <div class="row two">
+      <div><label for="f-a-heading">Title</label><input id="f-a-heading"></div>
+      <div><label for="f-a-mine">Your signature</label><input id="f-a-mine"></div>
+    </div>
+    <div class="row"><div><label for="f-a-intro">Opening line</label><input id="f-a-intro"></div></div>
+    <label for="f-a-clauses">Clauses, one per line</label>
+    <textarea id="f-a-clauses" style="min-height:170px"></textarea>
+    <div class="row two" style="margin-top:.85rem">
+      <div><label for="f-a-stamp">Words round the stamp</label><input id="f-a-stamp"></div>
+      <div><label for="f-a-done">After she signs</label><input id="f-a-done"></div>
+    </div>
+  </section>
+
+  <!-- OPEN WHEN -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-openWhen"></svg>Open when… <span class="pill" id="ow-count">0</span></h2>
+    <p class="hint">Six fits the page best. Each envelope says "Open when" followed by your words.</p>
+    <div id="ow"></div>
+    <div class="actions"><button class="tiny" id="add-ow" type="button">Add an envelope</button></div>
+  </section>
+
+  <!-- LETTER -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-letter"></svg>The letter</h2>
+    <p class="hint">Under the wax seal. Leave a blank line between paragraphs.</p>
+    <div class="row two">
+      <div><label for="f-l-greeting">Greeting</label><input id="f-l-greeting"></div>
+      <div><label for="f-l-sign">Sign-off</label><input id="f-l-sign"></div>
+    </div>
+    <div class="row"><div><label for="f-l-body">Letter</label><textarea id="f-l-body" style="min-height:300px"></textarea></div></div>
+  </section>
+
+  <!-- STARS / QUESTION / FIREWORKS / BOUQUET -->
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-stars"></svg>Our constellation</h2>
+    <div class="row"><div><label for="f-s-done">When the heart of stars is joined up</label><input id="f-s-done"></div></div>
+  </section>
+
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-question"></svg>The question</h2>
+    <div class="row"><div><label for="f-q-ask">Question</label><input id="f-q-ask"></div></div>
+    <div class="row three">
+      <div><label for="f-q-yes">Yes button</label><input id="f-q-yes"></div>
+      <div><label for="f-q-no">No button</label><input id="f-q-no"></div>
+      <div><label for="f-q-give">When No finally gives up</label><input id="f-q-give"></div>
+    </div>
+    <div class="row"><div><label for="f-q-dodges">What the No button says each time it shrinks and runs (one per line)</label><textarea id="f-q-dodges" style="min-height:120px"></textarea></div></div>
+    <div class="row two">
+      <div><label for="f-q-rtitle">After she says yes: big line</label><input id="f-q-rtitle"></div>
+      <div><label for="f-q-reply">After she says yes: small line</label><input id="f-q-reply"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><svg class="flower" viewBox="0 0 100 100" id="fl-fireworks"></svg>Fireworks and the bouquet</h2>
+    <div class="row"><div><label for="f-fw-done">Written in the sky after the big finish</label><input id="f-fw-done"></div></div>
+    <div class="row two">
+      <div><label for="f-bq-buds">Under the bouquet while some are still buds</label><input id="f-bq-buds"></div>
+      <div><label for="f-bq-card">Card on the bouquet once all twelve are picked</label><input id="f-bq-card"></div>
+    </div>
+  </section>
+
+  <!-- MUSIC -->
+  <section class="card">
+    <h2>Music</h2>
+    <p class="hint">Right now it plays your song from the Monthsary site, so there's nothing to upload. Drop an mp3 here to use a different one.</p>
+    <div class="drop" id="drop-music">Choose a song, or drag the file in here<input type="file" id="file-music" accept="audio/*" hidden></div>
+    <p class="hint" id="music-status" style="margin:.7rem 0 .9rem"></p>
+    <div class="row two">
+      <div><label for="f-mu-url">File or link</label><input id="f-mu-url" placeholder="music/our-song.mp3"></div>
+      <div><label for="f-mu-title">Button label</label><input id="f-mu-title" placeholder="Our song"></div>
+    </div>
+    <div class="actions">
+      <button class="tiny" id="test-music" type="button">Test the song</button>
+      <button class="tiny danger" id="clear-music" type="button">Remove the song</button>
+    </div>
+    <p class="note">Spotify and YouTube links won't work here. Those are web pages, not audio files.</p>
+  </section>
+
+  <!-- PUBLISH -->
+  <section class="card">
+    <h2>Publish</h2>
+    <div class="actions">
+      <button class="solid" id="publish2" type="button">Publish to GitHub</button>
+      <button id="download" type="button">Download content.js instead</button>
+      <button id="reload" type="button">Reload from the live site</button>
+    </div>
+    <div class="log" id="log">Ready.</div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var LS_DRAFT="sun-admin-draft", LS_CONF="sun-admin-conf";
+var state=null, pendingAudio=null, previews=new WeakMap();
+var MONTH_COLS=["#F2545B","#F7803C","#FBB13C","#F2CE2E","#A6D854","#4CC38A","#2EB9C2","#3E9BE9","#6A7FEA","#9C6ADE","#D35FC4","#F2588F"];
+var MONTHS=["December","January","February","March","April","May","June","July","August","September","October","November"];
+var SECTIONS=[["orbit","Once around the sun"],["camera","The camera"],["measure","How much"],["reasons","The deck of reasons"],["cookies","Fortune cookies"],
+  ["bucket","Year two list"],["agreement","The fine print"],["openWhen","Open when"],["stars","Constellation"],["letter","The letter"],["fireworks","Fireworks"],["bouquet","The bouquet"]];
+var FLOWER_DOTS={orbit:"#FFC53D",camera:"#FFFFFF",measure:"#FF8FB8",reasons:"#D92D47",cookies:"#FF7A4A",bucket:"#7DB4F7",agreement:"#9B7BE8",openWhen:"#FFC2D4",stars:"#FFFDF5",letter:"#F78FA7",question:"#E8304A",fireworks:"#FFB13B"};
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function store(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}}
+function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function log(msg,cls){
+  var el=document.createElement(cls==="err"?"i":(cls==="ok"?"b":"span"));
+  el.textContent=msg;$("log").appendChild(el);$("log").appendChild(document.createTextNode("\n"));
+  $("log").scrollTop=$("log").scrollHeight;
+}
+function b64utf8(str){var bytes=new TextEncoder().encode(str),bin="";for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return btoa(bin);}
+function lines(v){return String(v||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);}
+function getP(o,p){return p.split(".").reduce(function(a,k){return a&&typeof a==="object"?a[k]:undefined;},o);}
+function setP(o,p,v){var ks=p.split("."),last=ks.pop(),t=o;ks.forEach(function(k){if(!t[k]||typeof t[k]!=="object")t[k]={};t=t[k];});t[last]=v;}
+
+// little flower badges next to each heading, so you can see which flower each part gives her
+Object.keys(FLOWER_DOTS).forEach(function(k){
+  var el=$("fl-"+k); if(!el)return;
+  var c=FLOWER_DOTS[k],petals="";
+  for(var i=0;i<8;i++)petals+='<ellipse cx="50" cy="26" rx="11" ry="21" fill="'+c+'" stroke="rgba(58,21,49,.25)" stroke-width="2" transform="rotate('+(i*45)+' 50 50)"/>';
+  el.innerHTML=petals+'<circle cx="50" cy="50" r="13" fill="#FFC93C" stroke="rgba(58,21,49,.25)" stroke-width="2"/>';
+});
+
+var BLANK={
+  name:"",together:"",seal:{on:false,opensAt:"",line:""},
+  gate:{tag:"",note:"",hint:""},
+  hero:{greeting:"",headline:"",line:""},
+  sections:{},months:[],orbitDone:"",photos:[],cameraDone:"",
+  measure:{start:"",levels:[],done:""},reasons:[],fortunes:[],
+  bucket:{heading:"",items:[],shareTitle:""},
+  agreement:{heading:"",intro:"",clauses:[],mine:"",stamp:"",done:""},
+  openWhen:[],letter:{greeting:"",body:[],signature:""},stars:{done:""},
+  question:{ask:"",yes:"",no:"",dodges:[],giveIn:"",replyTitle:"",reply:""},
+  fireworks:{done:""},bouquet:{buds:"",card:""},closing:"",music:{url:"",title:""}
+};
+SECTIONS.forEach(function(s){BLANK.sections[s[0]]={title:"",sub:""};});
+function deep(base,over){
+  if(Array.isArray(base))return Array.isArray(over)?over.slice():base.slice();
+  if(base&&typeof base==="object"){
+    var out={},k;
+    for(k in base)out[k]=deep(base[k],over&&typeof over==="object"?over[k]:undefined);
+    if(over&&typeof over==="object")for(k in over)if(!(k in base))out[k]=over[k];
+    return out;
+  }
+  return over===undefined||over===null?base:over;
+}
+function normalise(s){
+  var o=deep(JSON.parse(JSON.stringify(BLANK)),s||{});
+  o.months=(o.months||[]).slice(0,12);
+  while(o.months.length<12)o.months.push({month:MONTHS[o.months.length],title:"",text:""});
+  return o;
+}
+
+// simple fields: [element id, path in content, kind]
+var FIELDS=[
+  ["f-name","name"],["f-closing","closing"],
+  ["f-g-tag","gate.tag"],["f-g-note","gate.note"],["f-g-hint","gate.hint"],
+  ["f-h-greeting","hero.greeting"],["f-h-headline","hero.headline"],["f-h-line","hero.line"],
+  ["f-orbit-done","orbitDone"],["f-camera-done","cameraDone"],
+  ["f-m-start","measure.start"],["f-m-done","measure.done"],
+  ["f-reasons","reasons","lines"],["f-fortunes","fortunes","lines"],
+  ["f-b-heading","bucket.heading"],["f-b-items","bucket.items","lines"],["f-b-share","bucket.shareTitle"],
+  ["f-a-heading","agreement.heading"],["f-a-intro","agreement.intro"],["f-a-clauses","agreement.clauses","lines"],
+  ["f-a-mine","agreement.mine"],["f-a-stamp","agreement.stamp"],["f-a-done","agreement.done"],
+  ["f-l-greeting","letter.greeting"],["f-l-sign","letter.signature"],["f-l-body","letter.body","paras"],
+  ["f-s-done","stars.done"],
+  ["f-q-ask","question.ask"],["f-q-yes","question.yes"],["f-q-no","question.no"],["f-q-give","question.giveIn"],
+  ["f-q-dodges","question.dodges","lines"],["f-q-rtitle","question.replyTitle"],["f-q-reply","question.reply"],
+  ["f-fw-done","fireworks.done"],["f-bq-buds","bouquet.buds"],["f-bq-card","bouquet.card"],
+  ["f-mu-url","music.url"],["f-mu-title","music.title"]
+];
+
+/* ---------- load ---------- */
+function loadConf(){
+  try{var c=JSON.parse(read(LS_CONF)||"{}");
+    $("gh-owner").value=c.owner||"";$("gh-repo").value=c.repo||"";$("gh-branch").value=c.branch||"main";$("gh-token").value=c.token||"";
+  }catch(e){}
+}
+function saveConf(){
+  if(!$("remember").checked){store(LS_CONF,null);return;}
+  store(LS_CONF,JSON.stringify({owner:$("gh-owner").value.trim(),repo:$("gh-repo").value.trim(),branch:$("gh-branch").value.trim()||"main",token:$("gh-token").value.trim()}));
+}
+function fetchLive(){
+  try{delete window.SITE_CONTENT;}catch(e){window.SITE_CONTENT=undefined;}
+  var s=document.createElement("script");
+  s.src="content.js"+(/^https?:$/.test(location.protocol)?"?v="+Date.now():"");
+  s.onload=function(){
+    if(window.SITE_CONTENT){state=normalise(window.SITE_CONTENT);fill();log("Loaded content.js.","ok");}
+    else{state=normalise({});fill();log("content.js loaded but was empty. Starting from a blank sheet.","err");}
+    s.remove();
+  };
+  s.onerror=function(){state=normalise({});fill();log("No content.js next to this page. Starting from a blank sheet.");s.remove();};
+  document.head.appendChild(s);
+}
+function boot(){
+  loadConf();
+  var d=read(LS_DRAFT);
+  if(d){try{state=normalise(JSON.parse(d));fill();log("Loaded the draft saved in this browser. Press Reload from the live site to throw it away.","ok");return;}catch(e){}}
+  fetchLive();
+}
+
+/* ---------- form <-> state ---------- */
+function splitDate(v){var s=String(v||"");return {d:s.slice(0,10),t:s.slice(11,16)};}
+function fill(){
+  FIELDS.forEach(function(f){
+    var v=getP(state,f[1]);
+    if(f[2]==="lines")v=(v||[]).join("\n");
+    else if(f[2]==="paras")v=(v||[]).join("\n\n");
+    $(f[0]).value=v==null?"":v;
+  });
+  for(var i=0;i<4;i++)$("f-m-l"+i).value=(state.measure.levels||[])[i]||"";
+  $("f-together").value=splitDate(state.together).d;
+  $("f-seal-on").checked=state.seal.on===true;
+  var sd=splitDate(state.seal.opensAt);$("f-seal-date").value=sd.d;$("f-seal-time").value=sd.t||"00:00";
+  $("f-seal-line").value=state.seal.line||"";
+  drawHeads();drawMonths();drawPhotos();drawOW();counts();sealStatus();
+}
+function collect(){
+  FIELDS.forEach(function(f){
+    var raw=$(f[0]).value,v;
+    if(f[2]==="lines")v=lines(raw);
+    else if(f[2]==="paras")v=raw.split(/\n\s*\n/).map(function(s){return s.trim();}).filter(Boolean);
+    else v=raw.trim();
+    setP(state,f[1],v);
+  });
+  state.measure.levels=[0,1,2,3].map(function(i){return $("f-m-l"+i).value.trim();}).filter(Boolean);
+  var t=splitDate(state.together).t||"00:00",d=$("f-together").value;
+  state.together=d?d+"T"+t:"";
+  var sdate=$("f-seal-date").value,stime=$("f-seal-time").value||"00:00";
+  state.seal={on:$("f-seal-on").checked,opensAt:sdate?sdate+"T"+stime:"",line:$("f-seal-line").value.trim()};
+  if(!state.music.title)state.music.title="Our song";
+  return state;
+}
+function counts(){
+  $("photo-count").textContent=state.photos.length;
+  var r=lines($("f-reasons").value).length,rc=$("reason-count");
+  rc.textContent=r+(r>52?" (only 52 fit in a deck)":"");
+  rc.classList.toggle("warn",r>52);
+  $("fortune-count").textContent=lines($("f-fortunes").value).length;
+  $("ow-count").textContent=state.openWhen.length;
+}
+["f-reasons","f-fortunes"].forEach(function(id){$(id).addEventListener("input",counts);});
+function sealStatus(){
+  var n=$("seal-status");
+  if(!$("f-seal-on").checked){n.textContent="Not sealed. Anyone with the link sees everything right now.";return;}
+  var d=$("f-seal-date").value,t=$("f-seal-time").value||"00:00";
+  if(!d){n.textContent="Pick a date, or it won't seal at all.";return;}
+  var when=new Date(d+"T"+t);
+  if(isNaN(when.getTime())){n.textContent="That date and time don't make sense.";return;}
+  var mins=Math.round((when-new Date())/60000);
+  var pretty=when.toLocaleString("en-AU",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});
+  n.textContent=mins>0?"Opens "+pretty+", about "+(mins>2880?Math.round(mins/1440)+" days":(mins>120?Math.round(mins/60)+" hours":mins+" minutes"))+" from now."
+    :"That moment has passed, so the page is open now.";
+}
+["f-seal-on","f-seal-date","f-seal-time"].forEach(function(id){$(id).addEventListener("input",sealStatus);$(id).addEventListener("change",sealStatus);});
+
+/* ---------- section headings ---------- */
+function drawHeads(){
+  var box=$("heads");box.innerHTML="";
+  SECTIONS.forEach(function(s){
+    var h=state.sections[s[0]]||{title:"",sub:""};state.sections[s[0]]=h;
+    var d=document.createElement("details");d.className="heads";
+    d.innerHTML='<summary>'+esc(s[1])+(h.title?' <span class="count">· '+esc(h.title)+'</span>':'')+'</summary><div class="inner">'+
+      '<div class="row two"><div><label>Heading</label><input data-k="title" value="'+esc(h.title)+'"></div>'+
+      '<div><label>Instruction under it</label><input data-k="sub" value="'+esc(h.sub)+'"></div></div></div>';
+    d.querySelectorAll("input").forEach(function(inp){inp.addEventListener("input",function(){h[inp.dataset.k]=inp.value;});});
+    box.appendChild(d);
+  });
+}
+
+/* ---------- lists ---------- */
+function moveBtns(i){
+  return '<span class="actions"><button class="tiny" type="button" data-a="up" data-i="'+i+'">Up</button>'+
+    '<button class="tiny" type="button" data-a="down" data-i="'+i+'">Down</button>'+
+    '<button class="tiny danger" type="button" data-a="del" data-i="'+i+'">Remove</button></span>';
+}
+function wire(box,key,redraw){
+  box.querySelectorAll("[data-f]").forEach(function(inp){
+    inp.addEventListener("input",function(){state[key][+inp.dataset.i][inp.dataset.f]=inp.value;});
+  });
+  box.querySelectorAll("button[data-a]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=+b.dataset.i,a=b.dataset.a,arr=state[key];
+      if(a==="del")arr.splice(i,1);
+      if(a==="up"&&i>0)arr.splice(i-1,0,arr.splice(i,1)[0]);
+      if(a==="down"&&i<arr.length-1)arr.splice(i+1,0,arr.splice(i,1)[0]);
+      redraw();counts();
+    });
+  });
+}
+function drawMonths(){
+  var box=$("months");box.innerHTML="";
+  state.months.forEach(function(m,i){
+    var d=document.createElement("div");d.className="item";
+    d.innerHTML='<div class="item-head"><b><span class="dot" style="background:'+MONTH_COLS[i]+'"></span>Month '+(i+1)+'</b></div>'+
+      '<div class="row two"><div><label>Month</label><input data-f="month" data-i="'+i+'" value="'+esc(m.month)+'"></div>'+
+      '<div><label>Title</label><input data-f="title" data-i="'+i+'" value="'+esc(m.title)+'"></div></div>'+
+      '<textarea data-f="text" data-i="'+i+'" style="min-height:64px" placeholder="What that month was like">'+esc(m.text)+'</textarea>';
+    box.appendChild(d);
+  });
+  wire(box,"months",drawMonths);
+}
+function drawOW(){
+  var box=$("ow");box.innerHTML="";
+  state.openWhen.forEach(function(o,i){
+    var d=document.createElement("div");d.className="item";
+    d.innerHTML='<div class="item-head"><b>Envelope '+(i+1)+'</b>'+moveBtns(i)+'</div>'+
+      '<div class="row"><div><label>Open when…</label><input data-f="when" data-i="'+i+'" value="'+esc(o.when)+'" placeholder="you miss me"></div></div>'+
+      '<textarea data-f="text" data-i="'+i+'" style="min-height:110px" placeholder="What she reads inside">'+esc(o.text)+'</textarea>';
+    box.appendChild(d);
+  });
+  wire(box,"openWhen",drawOW);
+}
+$("add-ow").addEventListener("click",function(){state.openWhen.push({when:"",text:""});drawOW();counts();});
+
+/* ---------- photos ---------- */
+function drawPhotos(){
+  var box=$("photos");box.innerHTML="";
+  state.photos.forEach(function(p,i){
+    var d=document.createElement("div");d.className="item photo-item";
+    var src=previews.get(p)||(p._data?"data:image/jpeg;base64,"+p._data:p.src)||"";
+    d.innerHTML='<div class="thumb">'+(src?'<img src="'+esc(src)+'" alt="">':"")+'</div><div>'+
+      '<div class="item-head"><b>Photo '+(i+1)+(p._data?" · new":"")+'</b>'+moveBtns(i)+'</div>'+
+      '<input data-f="caption" data-i="'+i+'" placeholder="Short caption, written on the photo" value="'+esc(p.caption)+'"></div>';
+    box.appendChild(d);
+  });
+  wire(box,"photos",drawPhotos);
+}
+function shrink(file){
+  return new Promise(function(res,rej){
+    var img=new Image(),url=URL.createObjectURL(file);
+    img.onload=function(){
+      var max=1400,s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg",0.84));
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("Could not read "+file.name+". If it's a HEIC photo from an iPhone, export it as JPEG first."));};
+    img.src=url;
+  });
+}
+function addFiles(files){
+  var list=Array.prototype.slice.call(files).filter(function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name);});
+  if(!list.length){log("Those didn't look like photos.","err");return;}
+  Promise.all(list.map(function(f){
+    return shrink(f).then(function(dataUrl){
+      var ph={src:"",caption:"",_data:dataUrl.split(",")[1],
+        _name:f.name.replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,32)||"photo"};
+      previews.set(ph,dataUrl);state.photos.push(ph);
+      log("Added "+f.name+" ("+Math.round(dataUrl.length*0.75/1024)+" KB after shrinking).");
+    }).catch(function(e){log(e.message,"err");});
+  })).then(function(){drawPhotos();counts();});
+}
+function dropZone(zone,input,onFiles){
+  zone.addEventListener("click",function(e){if(e.target!==input)input.click();});
+  input.addEventListener("change",function(){onFiles(input.files);input.value="";});
+  ["dragenter","dragover"].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();zone.classList.add("over");});});
+  ["dragleave","drop"].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();zone.classList.remove("over");});});
+  zone.addEventListener("drop",function(e){if(e.dataTransfer&&e.dataTransfer.files)onFiles(e.dataTransfer.files);});
+}
+dropZone($("drop"),$("file"),addFiles);
+
+/* ---------- music ---------- */
+var AUDIO_OK=/\.(mp3|m4a|aac|wav|ogg|oga|opus)$/i;
+function mb(b){return (b/1048576).toFixed(1)+" MB";}
+function slug(n){return n.replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"our-song";}
+dropZone($("drop-music"),$("file-music"),function(files){
+  var f=files&&files[0];if(!f)return;
+  if(!AUDIO_OK.test(f.name)){log("That file type won't play in a browser. Use mp3, m4a, wav or ogg.","err");return;}
+  if(f.size>45*1048576){log("That file is "+mb(f.size)+", too big to send to GitHub this way. Export a smaller mp3.","err");return;}
+  var r=new FileReader();
+  r.onload=function(){
+    var ext=(f.name.match(/\.[^.]+$/)||[".mp3"])[0].toLowerCase();
+    pendingAudio={path:"music/"+slug(f.name)+ext,data:String(r.result).split(",")[1],size:f.size,name:f.name};
+    $("f-mu-url").value=pendingAudio.path;
+    if(!$("f-mu-title").value.trim())$("f-mu-title").value="Our song";
+    $("music-status").innerHTML='<span class="pill">Ready to upload</span> '+esc(f.name)+" · "+mb(f.size);
+    log("Song ready: "+f.name+" ("+mb(f.size)+"). It uploads when you press Publish.","ok");
+    if(f.size>12*1048576)log(mb(f.size)+" is a slow download on mobile data. A 128 kbps mp3 is plenty.");
+  };
+  r.onerror=function(){log("Could not read that file.","err");};
+  r.readAsDataURL(f);
+});
+$("clear-music").addEventListener("click",function(){
+  pendingAudio=null;$("f-mu-url").value="";$("music-status").textContent="";
+  log("Song removed. Publish to take the music off the site.");
+});
+$("test-music").addEventListener("click",function(){
+  var u=$("f-mu-url").value.trim();
+  if(!u){log("Put a song in first.","err");return;}
+  if(/youtu\.be|youtube\.com|spotify\.com|soundcloud\.com|music\.apple\.com/i.test(u)){log("That's a streaming page, not an audio file. Drop an mp3 into the box instead.","err");return;}
+  if(pendingAudio&&u===pendingAudio.path){log("That song isn't on GitHub yet. Publish first, then test it.","err");return;}
+  log("Testing "+u+" ...");
+  var a=new Audio(),done=false;
+  var t=setTimeout(function(){if(!done){done=true;log("Still nothing after 10 seconds. A very large file can do that, otherwise the path is wrong.","err");}},10000);
+  a.addEventListener("loadedmetadata",function(){if(done)return;done=true;clearTimeout(t);log("Found it, and it plays. "+(a.duration?Math.round(a.duration)+" seconds long.":""),"ok");});
+  a.addEventListener("error",function(){if(done)return;done=true;clearTimeout(t);log("Nothing playable there. Either it hasn't uploaded yet, or the capitals don't match: GitHub treats Music/ and music/ as different folders.","err");});
+  a.preload="metadata";a.src=u.replace(/ /g,"%20");a.load();
+});
+
+/* ---------- draft + download ---------- */
+function clean(){
+  var c=JSON.parse(JSON.stringify(collect()));
+  c.photos=(c.photos||[]).filter(function(p){return p.src;}).map(function(p){return {src:p.src,caption:p.caption||""};});
+  c.openWhen=(c.openWhen||[]).filter(function(o){return o.when||o.text;});
+  return c;
+}
+function asJs(obj){return "window.SITE_CONTENT = "+JSON.stringify(obj,null,2)+";\n";}
+$("save-draft").addEventListener("click",function(){
+  collect();store(LS_DRAFT,JSON.stringify(state));saveConf();
+  $("draft-note").textContent="Draft saved "+new Date().toLocaleTimeString("en-AU");
+  log("Draft saved in this browser.","ok");
+  if(pendingAudio)log("The song isn't kept in a draft, it's too big. Publish before you close the tab.","err");
+});
+$("download").addEventListener("click",function(){
+  var blob=new Blob([asJs(clean())],{type:"text/javascript"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="content.js";a.click();
+  log("content.js downloaded. Upload it to the repo in place of the old one.","ok");
+  var n=state.photos.filter(function(p){return p._data;}).length;
+  if(n)log(n+" new photo(s) are left out of that file. Use Publish to GitHub for photos.","err");
+});
+$("reload").addEventListener("click",function(){
+  if(!confirm("Throw away what's on screen and reload from the live site?"))return;
+  store(LS_DRAFT,null);pendingAudio=null;$("music-status").textContent="";fetchLive();
+});
+
+/* ---------- publish ---------- */
+function conf(){return {owner:$("gh-owner").value.trim(),repo:$("gh-repo").value.trim(),branch:$("gh-branch").value.trim()||"main",token:$("gh-token").value.trim()};}
+function gh(path,opts){
+  var c=conf();
+  return fetch("https://api.github.com/repos/"+encodeURIComponent(c.owner)+"/"+encodeURIComponent(c.repo)+"/"+path,
+    Object.assign({headers:{"Authorization":"Bearer "+c.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}},opts||{}));
+}
+function ghJson(path,opts){
+  return gh(path,opts).then(function(r){return r.json().catch(function(){return {};}).then(function(j){
+    if(!r.ok){var m=(j&&j.message)||("GitHub said "+r.status);
+      if(r.status===401)m="GitHub didn't accept the token. Check it was copied in full and hasn't expired.";
+      if(r.status===403||r.status===404)m+=". Check the username and repository, and that the token has Contents: Read and write for this repo.";
+      throw new Error(m);}
+    return j;});});
+}
+function getSha(path,branch){
+  return gh("contents/"+path+"?ref="+encodeURIComponent(branch)).then(function(r){
+    if(r.status===404)return null;
+    if(!r.ok)throw new Error("GitHub said "+r.status+" when checking "+path);
+    return r.json().then(function(j){return j.sha;});
+  });
+}
+function put(path,b64,message,branch,sha){
+  var body={message:message,content:b64,branch:branch};if(sha)body.sha=sha;
+  return ghJson("contents/"+path,{method:"PUT",body:JSON.stringify(body)});
+}
+/* files over about a megabyte go through the git data API */
+function putBig(path,b64,message,branch){
+  var head,tree;
+  return ghJson("git/ref/heads/"+encodeURIComponent(branch)).then(function(ref){head=ref.object.sha;return ghJson("git/commits/"+head);})
+  .then(function(c){tree=c.tree.sha;return ghJson("git/blobs",{method:"POST",body:JSON.stringify({content:b64,encoding:"base64"})});})
+  .then(function(blob){return ghJson("git/trees",{method:"POST",body:JSON.stringify({base_tree:tree,tree:[{path:path,mode:"100644",type:"blob",sha:blob.sha}]})});})
+  .then(function(t){return ghJson("git/commits",{method:"POST",body:JSON.stringify({message:message,tree:t.sha,parents:[head]})});})
+  .then(function(c){return ghJson("git/refs/heads/"+encodeURIComponent(branch),{method:"PATCH",body:JSON.stringify({sha:c.sha})});});
+}
+var busy=false;
+function publish(){
+  if(busy)return;
+  var c=conf();
+  if(!c.owner||!c.repo||!c.token){log("Fill in the GitHub username, repository and token first.","err");return;}
+  busy=true;saveConf();collect();
+  $("log").textContent="";log("Publishing to "+c.owner+"/"+c.repo+" ("+c.branch+") ...");
+  var stamp=Date.now(),chain=Promise.resolve();
+  state.photos.filter(function(p){return p._data;}).forEach(function(p,k){
+    chain=chain.then(function(){
+      var path="images/"+(p._name||"photo")+"-"+stamp+"-"+(k+1)+".jpg";
+      log("Uploading "+path+" ...");
+      return put(path,p._data,"Add photo "+path,c.branch,null).then(function(){
+        previews.set(p,"data:image/jpeg;base64,"+p._data);p.src=path;delete p._data;delete p._name;log("Uploaded "+path,"ok");
+      });
+    });
+  });
+  if(pendingAudio){
+    chain=chain.then(function(){
+      log("Uploading "+pendingAudio.path+" ("+mb(pendingAudio.size)+"). This one takes a moment ...");
+      return putBig(pendingAudio.path,pendingAudio.data,"Add "+pendingAudio.path,c.branch).then(function(){
+        log("Uploaded "+pendingAudio.path,"ok");
+        $("music-status").innerHTML='<span class="pill">On the site</span> '+esc(pendingAudio.path);pendingAudio=null;
+      });
+    });
+  }
+  chain.then(function(){
+    return getSha("content.js",c.branch).then(function(sha){return put("content.js",b64utf8(asJs(clean())),"Update content.js",c.branch,sha);});
+  }).then(function(){
+    var s=state.seal;
+    log(s.on&&s.opensAt?"Published. Still sealed until "+s.opensAt.replace("T"," ")+" on her clock.":"Published. The whole page is open to anyone with the link.","ok");
+    log("The live site refreshes in a minute or two.");
+    store(LS_DRAFT,JSON.stringify(state));drawPhotos();counts();busy=false;
+  }).catch(function(e){
+    log(e.message||"Something went wrong.","err");
+    log("Nothing else was changed. Fix that and press Publish again.","err");busy=false;
+  });
+}
+$("publish").addEventListener("click",publish);
+$("publish2").addEventListener("click",publish);
+window.addEventListener("beforeunload",function(e){
+  if(pendingAudio||(state&&state.photos.some(function(p){return p._data;}))){e.preventDefault();e.returnValue="";}
+});
+boot();
+})();
+</script>
+</body>
+</html>
